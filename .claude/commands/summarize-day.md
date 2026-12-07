@@ -13,13 +13,7 @@ If TARGET_DATE is today, run:
 find ~/.claude/projects/ -name "*.jsonl" -maxdepth 2 -newermt "TARGET_DATE" 2>/dev/null
 ```
 
-If TARGET_DATE is a past date, bound the range to that day only by running:
-```
-find ~/.claude/projects/ -name "*.jsonl" -maxdepth 2 \
-  -newermt "TARGET_DATE" \
-  ! -newermt "$(date -v+1d -f "%Y-%m-%d" "TARGET_DATE" +%Y-%m-%d)" \
-  2>/dev/null
-```
+If TARGET_DATE is a past date, run the same command. Do not add an upper bound (such as `! -newermt NEXT_DAY`). A session with work on TARGET_DATE that was resumed on a later day has a later mtime, and an upper bound silently drops it. Step 2 filters by message timestamp, so the wider list is safe.
 
 **This is a candidate list only, based on file mtime — it is not reliable on its own.** Claude Code session files are resumable and often span many days; a file can be touched (mtime bumped) on TARGET_DATE while almost all of its actual content — and sometimes *all* of it — belongs to earlier days. Never treat a file appearing here as proof that work happened on TARGET_DATE. Every file must be verified against its actual message timestamps in Step 2 before anything from it is included.
 
@@ -152,4 +146,6 @@ Write in the same casual, first-person style as existing entries. Guidelines bas
 - Don't pad it out — a sentence or two is fine for a light day
 - No corporate language, no impact statements, no stand-up format — just what happened
 
-After writing, run `./log.py -e` from `~/git/work-log` to open the file in the editor for review. This will commit and push automatically when the editor is closed.
+After writing, open the file in the editor for review. This will commit and push automatically when the editor is closed.
+- If TARGET_DATE is today, run `./log.py -e` from `~/git/work-log`.
+- If TARGET_DATE is a past date, run `./log.py --date TARGET_DATE -e` from `~/git/work-log`. Without `--date`, `log.py` opens (and creates, if needed) the current week's file, which is the wrong week when TARGET_DATE is in an earlier week or when the session started on an earlier day.
